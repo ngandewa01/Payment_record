@@ -461,12 +461,20 @@ fun PhonePeDarkDetail(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text("Powered by", color = Pal.DarkText, fontSize = 12.sp)
-                androidx.compose.foundation.Image(
-                    painter = androidx.compose.ui.res.painterResource(com.paylog.app.R.drawable.upi_logo),
-                    contentDescription = "UPI",
-                    modifier = Modifier.height(13.dp),
-                    contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    androidx.compose.foundation.Image(
+                        painter = androidx.compose.ui.res.painterResource(com.paylog.app.R.drawable.upi_logo),
+                        contentDescription = "UPI",
+                        modifier = Modifier.height(13.dp),
+                        contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                    )
+                    androidx.compose.foundation.Image(
+                        painter = androidx.compose.ui.res.painterResource(com.paylog.app.R.drawable.yes_bank_logo),
+                        contentDescription = "YES BANK",
+                        modifier = Modifier.height(14.dp),
+                        contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                    )
+                }
             }
             Spacer(Modifier.navigationBarsPadding())
         }
