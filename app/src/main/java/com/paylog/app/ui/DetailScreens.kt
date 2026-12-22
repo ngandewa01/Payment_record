@@ -419,13 +419,19 @@ fun PhonePeBankDetail(
                 SvgIcon(listOf("M9 6l6 6-6 6"), Pal.DarkText, iconSize = 20.dp)
             }
 
-            Text(
-                "Powered by UPI",
-                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                color = Pal.DarkMuted,
-                fontSize = 12.sp,
-                textAlign = TextAlign.Center,
-            )
+            Column(
+                Modifier.fillMaxWidth().padding(top = 14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text("Powered by", color = Pal.DarkText, fontSize = 13.sp)
+                androidx.compose.foundation.Image(
+                    painter = androidx.compose.ui.res.painterResource(com.paylog.app.R.drawable.upi_logo),
+                    contentDescription = "UPI",
+                    modifier = Modifier.height(30.dp),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                )
+            }
             Spacer(Modifier.navigationBarsPadding())
         }
     }
