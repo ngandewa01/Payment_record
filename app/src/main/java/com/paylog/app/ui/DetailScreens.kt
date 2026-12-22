@@ -265,8 +265,9 @@ fun isBankTransfer(p: Payment): Boolean =
 private val BankTextStart = 56.dp
 
 @Composable
-fun PhonePeBankDetail(
+fun PhonePeDarkDetail(
     p: Payment,
+    bankTransfer: Boolean,
     history: List<Payment>,
     onBack: () -> Unit,
     onSendAgain: () -> Unit,
@@ -290,6 +291,14 @@ fun PhonePeBankDetail(
             putExtra(android.content.Intent.EXTRA_TEXT, text)
         }
         context.startActivity(android.content.Intent.createChooser(send, "Share receipt"))
+    }
+    val split = {
+        val text = "Please pay your share of ${Fmt.amount(p.amount)} for ${p.name} (${Fmt.phonePeHeader(p.whenMillis)})."
+        val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(android.content.Intent.EXTRA_TEXT, text)
+        }
+        context.startActivity(android.content.Intent.createChooser(send, "Split expense"))
     }
     val support = {
         try {
@@ -329,15 +338,16 @@ fun PhonePeBankDetail(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pal.DarkCard)
                     .padding(start = 17.dp, end = 17.dp, top = 9.dp, bottom = 15.dp),
             ) {
-                Text("Transfer to", color = Pal.DarkText, fontSize = 15.5.sp, fontWeight = FontWeight.Bold)
+                Text(if (bankTransfer) "Transfer to" else "Paid to", color = Pal.DarkText, fontSize = 15.5.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(12.6.dp))
                 BankLine(
                     circle = 40.dp,
                     tint = Pal.BankBlue,
                     bankName = p.toBank,
-                    title = p.upi,
+                    tile = !bankTransfer,
+                    title = if (bankTransfer) p.upi else p.name,
                     titleSize = 16.8.sp,
-                    subtitle = p.toBank,
+                    subtitle = if (bankTransfer) p.toBank else p.upi,
                     amount = Fmt.amount(p.amount),
                     amountSize = 16.5.sp,
                     boldAmount = true,
@@ -345,6 +355,7 @@ fun PhonePeBankDetail(
                 )
                 Spacer(Modifier.height(11.dp))
                 DarkDivider()
+                if (bankTransfer) {
                 Spacer(Modifier.height(11.4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Banking Name", color = Pal.DarkMuted, fontSize = 11.7.sp, modifier = Modifier.width(108.dp))
@@ -352,14 +363,15 @@ fun PhonePeBankDetail(
                     Text(
                         p.bankName.ifBlank { p.name },
                         color = Pal.DarkText,
-                        fontSize = 12.sp,
+                        fontSize = 11.8.sp,
                         modifier = Modifier.weight(1f, fill = false),
                     )
-                    Spacer(Modifier.width(3.dp))
+                    Spacer(Modifier.width(2.dp))
                     VerifiedShield(15.5.dp)
                 }
                 Spacer(Modifier.height(11.dp))
                 DarkDivider()
+                }
                 Spacer(Modifier.height(14.2.dp))
 
                 Row(
@@ -368,7 +380,7 @@ fun PhonePeBankDetail(
                     horizontalArrangement = Arrangement.spacedBy(17.dp),
                 ) {
                     SvgIcon(Ic.Doc, Pal.DarkText, iconSize = 23.dp)
-                    Text("Transfer Details", color = Pal.DarkText, fontSize = 13.8.sp, modifier = Modifier.weight(1f))
+                    Text(if (bankTransfer) "Transfer Details" else "Payment Details", color = Pal.DarkText, fontSize = 13.8.sp, modifier = Modifier.weight(1f))
                     SvgIcon(if (open) listOf("M6 15l6-6 6 6") else Ic.Chevron, Pal.DarkText, iconSize = 20.dp)
                 }
                 Spacer(Modifier.height(10.1.dp))
@@ -385,7 +397,7 @@ fun PhonePeBankDetail(
                             BankLine(
                                 circle = 32.dp,
                                 tint = Pal.BankRed,
-                                bankName = p.fromBank,
+                                bankName = p.fromBank.ifBlank { "HDFC Bank" },
                                 title = if (p.account.isNotBlank()) masked(p.account) else "",
                                 titleSize = 16.5.sp,
                                 subtitle = "",
@@ -406,8 +418,16 @@ fun PhonePeBankDetail(
                 DarkDivider()
                 Spacer(Modifier.height(16.dp))
                 Row(Modifier.fillMaxWidth()) {
-                    RoundAction(Modifier.weight(1f), listOf("M7 17L17 7", "M8 7h9v9"), "Send Again", onSendAgain)
+                    RoundAction(Modifier.weight(1f), listOf("M7 17L17 7", "M8 7h9v9"), if (bankTransfer) "Send Again" else "Pay Again", onSendAgain)
                     RoundAction(Modifier.weight(1f), listOf("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M12 7v5l3 2"), "View History") { showHistory = true }
+                    if (!bankTransfer) {
+                        RoundAction(
+                            Modifier.weight(1f),
+                            listOf("M12 20v-7", "M12 13L6 6", "M12 13l6-7", "M4 8l2-3 3 1.5", "M20 8l-2-3-3 1.5"),
+                            "Split Expense",
+                            split,
+                        )
+                    }
                     RoundAction(
                         Modifier.weight(1f),
                         listOf(
@@ -427,7 +447,7 @@ fun PhonePeBankDetail(
                 horizontalArrangement = Arrangement.spacedBy(30.dp),
             ) {
                 SvgIcon(
-                    listOf("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5", "M12 17h.01"),
+                    listOf("M4.2 20.5l1.4-3.9A8.6 8.6 0 1 1 8.4 19.2z", "M9.7 9.4a2.4 2.4 0 1 1 3.4 2.2c-.8.4-1.1.9-1.1 1.7", "M12 16.4h.01"),
                     Pal.DarkText,
                     iconSize = 22.dp,
                 )
@@ -500,6 +520,7 @@ private fun BankLine(
     circle: androidx.compose.ui.unit.Dp,
     tint: Color,
     bankName: String,
+    tile: Boolean = false,
     title: String,
     titleSize: androidx.compose.ui.unit.TextUnit,
     subtitle: String,
@@ -512,9 +533,15 @@ private fun BankLine(
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         Box(Modifier.width(BankTextStart)) {
-            Box(Modifier.size(circle).clip(CircleShape).background(Pal.White), contentAlignment = Alignment.Center) {
-                val logo = bankLogo(bankName)
-                if (logo != null) {
+            Box(
+                Modifier.size(circle).clip(if (tile) RoundedCornerShape(12.dp) else CircleShape)
+                    .background(if (tile) Pal.AvatarPurple else Pal.White),
+                contentAlignment = Alignment.Center,
+            ) {
+                val logo = if (tile) null else bankLogo(bankName)
+                if (tile) {
+                    SvgIcon(Ic.Person, Pal.White, iconSize = circle * 0.55f, stroke = 2.2f)
+                } else if (logo != null) {
                     androidx.compose.foundation.Image(
                         painter = androidx.compose.ui.res.painterResource(logo),
                         contentDescription = bankName,
@@ -552,13 +579,14 @@ private fun CopyRow(text: String, size: androidx.compose.ui.unit.TextUnit, color
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(text, color = color, fontSize = size, modifier = Modifier.weight(1f))
         Box(
-            Modifier.size(20.dp).clickable(onClick = onCopy).semantics { contentDescription = "Copy" },
+            Modifier.padding(end = 4.dp).size(20.dp).clickable(onClick = onCopy).semantics { contentDescription = "Copy" },
             contentAlignment = Alignment.Center,
         ) {
             SvgIcon(
                 listOf(
-                    "M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1z",
-                    "M16 6V4a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h2",
+                    "M9.5 8.5h5.5l4 4V20a1 1 0 0 1-1 1H9.5a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1z",
+                    "M15 8.5v4h4",
+                    "M5 15.5V6a1 1 0 0 1 1-1h9.5",
                 ),
                 Pal.PurpleIcon,
                 iconSize = 18.dp,
@@ -570,13 +598,13 @@ private fun CopyRow(text: String, size: androidx.compose.ui.unit.TextUnit, color
 @Composable
 private fun RoundAction(modifier: Modifier, paths: List<String>, label: String, onClick: () -> Unit) {
     Column(
-        modifier.clickable(onClick = onClick),
+        modifier.clickable(onClick = onClick).padding(horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Box(Modifier.size(48.dp).clip(CircleShape).background(Pal.PurpleDot), contentAlignment = Alignment.Center) {
             SvgIcon(paths, Pal.PurpleIcon, iconSize = 22.dp)
         }
-        Text(label, color = Pal.DarkText, fontSize = 12.sp, maxLines = 1)
+        Text(label, color = Pal.DarkText, fontSize = 12.sp, textAlign = TextAlign.Center)
     }
 }

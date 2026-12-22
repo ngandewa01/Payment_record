@@ -121,14 +121,16 @@ private fun AppRoot(vm: AppViewModel, onLeave: () -> Unit) {
                         val onBack = goBack
                         val onEdit = { vm.startEdit(p) }
                         val onDelete = { askDelete = p.id }
-                        if (p.payApp == PayApp.PHONEPE && com.paylog.app.ui.isBankTransfer(p)) com.paylog.app.ui.PhonePeBankDetail(
-                            p,
-                            history = payments.filter { it.app == p.app && it.upi == p.upi }.sortedByDescending { it.whenMillis },
-                            onBack = onBack,
-                            onSendAgain = { vm.sendAgain(p) },
-                            onOpen = vm::openDetail,
-                        )
-                        else if (p.payApp == PayApp.PHONEPE) PhonePeDetail(p, onBack, onEdit, onDelete)
+                        if (p.payApp == PayApp.PHONEPE) {
+                            com.paylog.app.ui.PhonePeDarkDetail(
+                                p,
+                                bankTransfer = com.paylog.app.ui.isBankTransfer(p),
+                                history = payments.filter { it.app == p.app && it.upi == p.upi }.sortedByDescending { it.whenMillis },
+                                onBack = onBack,
+                                onSendAgain = { vm.sendAgain(p) },
+                                onOpen = vm::openDetail,
+                            )
+                        }
                         else GpayDetail(p, onBack, onEdit, onDelete)
                     }
                 }

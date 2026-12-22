@@ -159,6 +159,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Receipts show only a logo for your own bank, so the name is remembered per account last-4. */
     private fun rememberBank(account: String, bank: String) {
+        if (bank.isNotBlank()) prefs.edit().putString("last_bank", bank).apply()
         if (account.isNotBlank() && bank.isNotBlank()) prefs.edit().putString("bank_$account", bank).apply()
     }
 
@@ -222,7 +223,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun startNew(app: PayApp) {
-        resetForm(FormData())
+        resetForm(if (app == PayApp.PHONEPE) FormData(fromBank = prefs.getString("last_bank", null) ?: "HDFC Bank") else FormData())
         stack = stack + Screen.Form(app)
     }
 
@@ -326,11 +327,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val (scanned, scannedKeys) = parsed.applyTo(form)
         var filled = scanned
         val keys = scannedKeys.toMutableSet()
-        if (target == PayApp.PHONEPE && filled.fromBank.isBlank() && filled.account.isNotBlank()) {
-            prefs.getString("bank_${filled.account}", null)?.let {
-                filled = filled.copy(fromBank = it)
-                keys += FieldKey.FROM_BANK
-            }
+        if (target == PayApp.PHONEPE && filled.fromBank.isBlank()) {
+            val bank = prefs.getString("bank_${filled.account}", null) ?: prefs.getString("last_bank", null) ?: "HDFC Bank"
+            filled = filled.copy(fromBank = bank)
+            keys += FieldKey.FROM_BANK
         }
         form = filled
         autoFilled = keys

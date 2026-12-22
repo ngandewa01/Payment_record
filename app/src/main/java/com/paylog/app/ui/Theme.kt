@@ -51,6 +51,7 @@ object Pal {
     val PurpleIcon = Color(0xFF9B6BE8)
     val BankBlue = Color(0xFF1D5BD6)
     val BankRed = Color(0xFFD7263D)
+    val AvatarPurple = Color(0xFFA66CF2)
 
     // Success screens
     val SuccessGreen = Color(0xFF0B7A2D)
