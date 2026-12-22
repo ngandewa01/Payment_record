@@ -304,96 +304,111 @@ fun PhonePeBankDetail(
     }
 
     Column(Modifier.fillMaxSize().background(Pal.DarkBg)) {
+        // Header
         Row(
             Modifier.fillMaxWidth().background(Pal.SuccessGreen).statusBarsPadding()
-                .padding(start = 4.dp, end = 16.dp, top = 6.dp, bottom = 4.dp),
+                .padding(start = 4.dp, end = 16.dp, top = 5.dp, bottom = 4.5.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BackButton(Pal.White, onBack)
-            Column(Modifier.padding(start = 14.dp)) {
-                Text("Transaction Successful", color = Pal.White, fontSize = 17.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
+            androidx.compose.material3.IconButton(
+                onClick = onBack,
+                modifier = Modifier.semantics { contentDescription = "Back" },
+            ) { SvgIcon(Ic.ArrowBack, Pal.White, iconSize = 27.dp, stroke = 1.7f) }
+            Column(Modifier.padding(start = 20.dp)) {
+                Text("Transaction Successful", color = Pal.White, fontSize = 16.5.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold)
                 Text(Fmt.phonePeHeader(p.whenMillis), color = Pal.White, fontSize = 12.sp, lineHeight = 15.sp)
             }
         }
 
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 8.dp, end = 8.dp, top = 10.dp, bottom = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pal.DarkCard).padding(17.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pal.DarkCard)
+                    .padding(start = 17.dp, end = 17.dp, top = 9.dp, bottom = 15.dp),
             ) {
                 Text("Transfer to", color = Pal.DarkText, fontSize = 15.5.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(12.6.dp))
                 BankLine(
                     circle = 40.dp,
                     tint = Pal.BankBlue,
                     bankName = p.toBank,
                     title = p.upi,
-                    titleSize = 17.sp,
+                    titleSize = 16.8.sp,
                     subtitle = p.toBank,
                     amount = Fmt.amount(p.amount),
                     amountSize = 16.5.sp,
                     boldAmount = true,
+                    textTop = 2.dp,
                 )
+                Spacer(Modifier.height(11.dp))
                 DarkDivider()
+                Spacer(Modifier.height(11.4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Banking Name", color = Pal.DarkMuted, fontSize = 12.sp, modifier = Modifier.width(110.dp))
-                    Text(":", color = Pal.DarkMuted, fontSize = 13.sp, modifier = Modifier.width(10.dp))
+                    Text("Banking Name", color = Pal.DarkMuted, fontSize = 11.7.sp, modifier = Modifier.width(108.dp))
+                    Text(":", color = Pal.DarkMuted, fontSize = 12.sp, modifier = Modifier.width(12.dp))
                     Text(
                         p.bankName.ifBlank { p.name },
                         color = Pal.DarkText,
-                        fontSize = 13.sp,
+                        fontSize = 12.sp,
                         modifier = Modifier.weight(1f, fill = false),
                     )
-                    Spacer(Modifier.width(6.dp))
-                    VerifiedShield(14.dp)
+                    Spacer(Modifier.width(3.dp))
+                    VerifiedShield(15.5.dp)
                 }
+                Spacer(Modifier.height(11.dp))
                 DarkDivider()
+                Spacer(Modifier.height(14.2.dp))
 
                 Row(
                     Modifier.fillMaxWidth().clickable { open = !open },
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(17.dp),
                 ) {
-                    SvgIcon(Ic.Doc, Pal.DarkText, iconSize = 20.dp)
-                    Text("Transfer Details", color = Pal.DarkText, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    SvgIcon(Ic.Doc, Pal.DarkText, iconSize = 23.dp)
+                    Text("Transfer Details", color = Pal.DarkText, fontSize = 13.8.sp, modifier = Modifier.weight(1f))
                     SvgIcon(if (open) listOf("M6 15l6-6 6 6") else Ic.Chevron, Pal.DarkText, iconSize = 20.dp)
                 }
+                Spacer(Modifier.height(10.1.dp))
                 AnimatedVisibility(open) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column {
                         if (p.txnId.isNotBlank()) {
-                            Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                                Text("PhonePe Transaction ID", color = Pal.DarkMuted, fontSize = 12.sp)
-                                CopyRow(p.txnId, 14.5.sp, Pal.DarkText) { copy(p.txnId) }
-                            }
+                            Text("PhonePe Transaction ID", color = Pal.DarkMuted, fontSize = 11.7.sp)
+                            CopyRow(p.txnId, 14.4.sp, Pal.DarkText) { copy(p.txnId) }
                         }
                         if (p.account.isNotBlank() || p.utr.isNotBlank()) {
-                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text("Debited from", color = Pal.DarkMuted, fontSize = 12.sp)
-                                BankLine(
-                                    circle = 32.dp,
-                                    tint = Pal.BankRed,
-                                    bankName = p.fromBank,
-                                    title = if (p.account.isNotBlank()) masked(p.account) else "",
-                                    titleSize = 17.sp,
-                                    subtitle = "",
-                                    amount = Fmt.amount(p.amount),
-                                    amountSize = 16.sp,
-                                    boldAmount = false,
-                                    extra = if (p.utr.isNotBlank()) {
-                                        { CopyRow("UTR: ${p.utr}", 15.sp, Pal.DarkMuted) { copy(p.utr) } }
-                                    } else null,
-                                )
-                            }
+                            Spacer(Modifier.height(9.5.dp))
+                            Text("Debited from", color = Pal.DarkMuted, fontSize = 11.7.sp)
+                            Spacer(Modifier.height(0.5.dp))
+                            BankLine(
+                                circle = 32.dp,
+                                tint = Pal.BankRed,
+                                bankName = p.fromBank,
+                                title = if (p.account.isNotBlank()) masked(p.account) else "",
+                                titleSize = 16.5.sp,
+                                subtitle = "",
+                                amount = Fmt.amount(p.amount),
+                                amountSize = 15.8.sp,
+                                boldAmount = false,
+                                textTop = 4.3.dp,
+                                extraGap = 11.3.dp,
+                                extra = if (p.utr.isNotBlank()) {
+                                    { CopyRow("UTR: ${p.utr}", 15.2.sp, Pal.DarkMuted) { copy(p.utr) } }
+                                } else null,
+                            )
+                            Spacer(Modifier.height(2.5.dp))
                         }
                     }
                 }
+                Spacer(Modifier.height(12.dp))
                 DarkDivider()
-                Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    RoundAction(listOf("M7 17L17 7", "M8 7h9v9"), "Send Again", onSendAgain)
-                    RoundAction(listOf("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M12 7v5l3 2"), "View History") { showHistory = true }
+                Spacer(Modifier.height(16.dp))
+                Row(Modifier.fillMaxWidth()) {
+                    RoundAction(Modifier.weight(1f), listOf("M7 17L17 7", "M8 7h9v9"), "Send Again", onSendAgain)
+                    RoundAction(Modifier.weight(1f), listOf("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M12 7v5l3 2"), "View History") { showHistory = true }
                     RoundAction(
+                        Modifier.weight(1f),
                         listOf(
                             "M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
                             "M18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M8.6 13.5l6.8 4M15.4 6.5l-6.8 4",
@@ -406,29 +421,29 @@ fun PhonePeBankDetail(
 
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pal.DarkCard)
-                    .clickable(onClick = support).padding(horizontal = 17.dp, vertical = 16.dp),
+                    .clickable(onClick = support).padding(start = 21.dp, end = 17.dp, top = 16.dp, bottom = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(30.dp),
             ) {
                 SvgIcon(
                     listOf("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5", "M12 17h.01"),
                     Pal.DarkText,
                     iconSize = 22.dp,
                 )
-                Text("Contact PhonePe Support", color = Pal.DarkText, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                Text("Contact PhonePe Support", color = Pal.DarkText, fontSize = 14.sp, modifier = Modifier.weight(1f))
                 SvgIcon(listOf("M9 6l6 6-6 6"), Pal.DarkText, iconSize = 20.dp)
             }
 
             Column(
-                Modifier.fillMaxWidth().padding(top = 14.dp),
+                Modifier.fillMaxWidth().padding(top = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Text("Powered by", color = Pal.DarkText, fontSize = 13.sp)
+                Text("Powered by", color = Pal.DarkText, fontSize = 12.sp)
                 androidx.compose.foundation.Image(
                     painter = androidx.compose.ui.res.painterResource(com.paylog.app.R.drawable.upi_logo),
                     contentDescription = "UPI",
-                    modifier = Modifier.height(30.dp),
+                    modifier = Modifier.height(13.dp),
                     contentScale = androidx.compose.ui.layout.ContentScale.Fit,
                 )
             }
@@ -490,6 +505,8 @@ private fun BankLine(
     amount: String,
     amountSize: androidx.compose.ui.unit.TextUnit,
     boldAmount: Boolean,
+    textTop: androidx.compose.ui.unit.Dp,
+    extraGap: androidx.compose.ui.unit.Dp = 0.dp,
     extra: (@Composable () -> Unit)? = null,
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
@@ -500,7 +517,7 @@ private fun BankLine(
                     androidx.compose.foundation.Image(
                         painter = androidx.compose.ui.res.painterResource(logo),
                         contentDescription = bankName,
-                        modifier = Modifier.fillMaxSize().padding(circle * 0.1f),
+                        modifier = Modifier.fillMaxSize().padding(circle * 0.04f),
                         contentScale = androidx.compose.ui.layout.ContentScale.Fit,
                     )
                 } else {
@@ -508,7 +525,7 @@ private fun BankLine(
                 }
             }
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(if (extra != null) 5.dp else 1.dp)) {
+        Column(Modifier.weight(1f).padding(top = textTop)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(title, color = Pal.DarkText, fontSize = titleSize, modifier = Modifier.weight(1f))
                 Text(
@@ -518,8 +535,13 @@ private fun BankLine(
                     fontWeight = if (boldAmount) FontWeight.Bold else FontWeight.Normal,
                 )
             }
-            if (subtitle.isNotBlank()) Text(subtitle, color = Pal.DarkMuted, fontSize = 13.sp)
-            extra?.invoke()
+            if (subtitle.isNotBlank()) {
+                Text(subtitle, color = Pal.DarkMuted, fontSize = 13.7.sp, modifier = Modifier.offset(y = (-2).dp))
+            }
+            if (extra != null) {
+                Spacer(Modifier.height(extraGap))
+                extra()
+            }
         }
     }
 }
@@ -528,9 +550,9 @@ private fun BankLine(
 private fun CopyRow(text: String, size: androidx.compose.ui.unit.TextUnit, color: Color, onCopy: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(text, color = color, fontSize = size, modifier = Modifier.weight(1f))
-        androidx.compose.material3.IconButton(
-            onClick = onCopy,
-            modifier = Modifier.size(26.dp).semantics { contentDescription = "Copy" },
+        Box(
+            Modifier.size(20.dp).clickable(onClick = onCopy).semantics { contentDescription = "Copy" },
+            contentAlignment = Alignment.Center,
         ) {
             SvgIcon(
                 listOf(
@@ -545,9 +567,9 @@ private fun CopyRow(text: String, size: androidx.compose.ui.unit.TextUnit, color
 }
 
 @Composable
-private fun RoundAction(paths: List<String>, label: String, onClick: () -> Unit) {
+private fun RoundAction(modifier: Modifier, paths: List<String>, label: String, onClick: () -> Unit) {
     Column(
-        Modifier.clickable(onClick = onClick).padding(horizontal = 4.dp),
+        modifier.clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {

@@ -51,6 +51,7 @@ fun svgPath(d: String): Path = pathCache.getOrPut(d) { PathParser().parsePathStr
 /** Icon paths on a 24 x 24 grid. */
 object Ic {
     val Back = listOf("M15 5l-7 7 7 7")
+    val ArrowBack = listOf("M19 12H5", "M12 5l-7 7 7 7")
     val Tick = listOf("M5 12.5l4.5 4.5L19 7.5")
     val Chevron = listOf("M6 9l6 6 6-6")
     val Person = listOf("M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0z", "M4.5 20a7.5 7.5 0 0 1 15 0")

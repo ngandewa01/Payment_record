@@ -151,6 +151,28 @@ fun FormScreen(
                     val value = form.get(spec.key)
                     val invalid = showErrors && spec.required &&
                         (value.isBlank() || (spec.key == FieldKey.AMOUNT && normalizeAmount(value) == null))
+                    if (spec.key == FieldKey.FROM_BANK) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FormField(
+                                t = t, spec = spec, value = value, auto = spec.key in autoFilled, invalid = false,
+                                onChange = { onChange(spec.key, it) },
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                listOf("HDFC Bank", "State Bank of India").forEach { bank ->
+                                    Text(
+                                        bank,
+                                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(t.tint)
+                                            .clickable { onChange(spec.key, bank) }
+                                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                                        color = t.tintText,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                }
+                            }
+                        }
+                        return@forEach
+                    }
                     FormField(
                         t = t,
                         spec = spec,
