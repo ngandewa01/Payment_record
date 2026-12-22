@@ -368,7 +368,7 @@ fun PhonePeDarkDetail(
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     Spacer(Modifier.width(1.7.dp))
-                    VerifiedShield(13.3.dp)
+                    VerifiedShield(13.3.dp, tick = Pal.DarkBg)
                 }
                 Spacer(Modifier.height(11.dp))
                 DarkDivider()

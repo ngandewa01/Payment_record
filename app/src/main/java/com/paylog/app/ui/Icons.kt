@@ -198,14 +198,14 @@ fun GpayLogo(tile: Dp) {
 
 /** Filled verified-shield used next to a banking name. */
 @Composable
-fun VerifiedShield(shieldSize: Dp) {
+fun VerifiedShield(shieldSize: Dp, tick: Color = Pal.White) {
     Canvas(Modifier.size(shieldSize)) {
         val s = this.size.minDimension / 24f
         scale(s, s, pivot = Offset.Zero) {
             drawPath(svgPath(Ic.Shield), Pal.Ok, style = Fill)
             drawPath(
                 svgPath("M8.5 12l2.5 2.5 4.5-5"),
-                Pal.White,
+                tick,
                 style = Stroke(width = 2.2f, cap = StrokeCap.Round, join = StrokeJoin.Round),
             )
         }
