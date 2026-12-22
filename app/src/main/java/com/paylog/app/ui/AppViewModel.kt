@@ -239,12 +239,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val screen = current as? Screen.Form ?: return
         val data = form
         val amount = normalizeAmount(data.amount)
-        if (data.name.isBlank() || data.upi.isBlank() || amount == null) {
+        // Bank-transfer receipts have no separate "Paid to" line; the banking name is the person.
+        val named = if (data.name.isBlank() && data.bankName.isNotBlank()) data.copy(name = data.bankName) else data
+        if (named.name.isBlank() || named.upi.isBlank() || amount == null) {
             showErrors = true
             return
         }
         viewModelScope.launch {
-            val payment = data.toPayment(screen.app, amount, screen.editId ?: 0L)
+            val payment = named.toPayment(screen.app, amount, screen.editId ?: 0L)
             if (screen.editId != null) {
                 dao.update(payment)
                 pop()

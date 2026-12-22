@@ -152,7 +152,7 @@ object ReceiptParser {
             // The bank-transfer receipt has no "Paid to" line; the banking name is the person.
             name = name ?: if (transferIdx >= 0) bankName else null,
             upi = upi,
-            amount = amountOf(text),
+            amount = amountOf(text) ?: amountBesideAccounts(lines),
             bankName = bankName,
             toBank = toBank,
             txnId = txnId,
@@ -278,6 +278,27 @@ object ReceiptParser {
         return lines.drop(from + 1).take(4).firstOrNull { row ->
             PHONE.matches(row) && row.count { it.isDigit() } >= 3
         }
+    }
+
+    /**
+     * Fallback for when the rupee sign is misread: the number at the end of a row that holds a masked
+     * account, or alone on the row right below it. Most frequent wins; the first one breaks ties.
+     */
+    private fun amountBesideAccounts(lines: List<String>): String? {
+        val tail = Regex("""(?:^|\s)\S?\s?(\d{1,3}(?:,\d{2,3})+(?:\.\d{1,2})?|\d{1,7}(?:\.\d{1,2})?)\s*$""")
+        val loneNumber = Regex("""^\S?\s?(\d{1,3}(?:,\d{2,3})+(?:\.\d{1,2})?|\d{1,7}(?:\.\d{1,2})?)$""")
+        val found = mutableListOf<String>()
+        for ((i, row) in lines.withIndex()) {
+            val m = MASKED_TOKEN.find(row) ?: continue
+            val after = row.substring(m.range.last + 1).trim()
+            val hit = if (after.isNotEmpty()) tail.find(" $after")?.groupValues?.get(1)
+            else lines.getOrNull(i + 1)?.let { loneNumber.find(it.trim())?.groupValues?.get(1) }
+            hit?.replace(",", "")?.let { found += it }
+        }
+        if (found.isEmpty()) return null
+        val counts = found.groupingBy { it }.eachCount()
+        val top = counts.values.max()
+        return found.first { counts[it] == top }
     }
 
     /** The amount that appears most often; the first one in the text wins a tie. */

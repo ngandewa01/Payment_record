@@ -225,4 +225,16 @@ class ReceiptParserTest {
         assertEquals("State Bank of India", r.toBank)
         assertEquals("7500", r.amount)
     }
+
+    @Test
+    fun phonePe_bank_transfer_when_rupee_sign_is_misread() {
+        val rows = bankTransferRows.map { it.replace("₹", "?") }
+        assertEquals("7500", ReceiptParser.parse(rows, null, zone).amount)
+        val noSign = bankTransferRows.map { it.replace("₹", "") }
+        assertEquals("7500", ReceiptParser.parse(noSign, null, zone).amount)
+        val separate = bankTransferRows.flatMap {
+            if (it == "XXXXXX1234 ₹7,500") listOf("XXXXXX1234", "2 7,500") else listOf(it.replace("₹", ""))
+        }
+        assertEquals("7500", ReceiptParser.parse(separate, null, zone).amount)
+    }
 }

@@ -81,7 +81,6 @@ private fun specsFor(app: PayApp): List<FieldSpec> = when (app) {
         FieldSpec(FieldKey.TO_BANK, "Receiver's bank", "Only for bank transfers", caps = KeyboardCapitalization.Words),
         FieldSpec(FieldKey.TXN_ID, "Transaction ID", "Starts with T"),
         FieldSpec(FieldKey.ACCOUNT, "Debited from (last 4 digits)", "XXXX", KeyboardType.Number),
-        FieldSpec(FieldKey.FROM_BANK, "Your bank (debited from)", "Logo only on the receipt, type it", caps = KeyboardCapitalization.Words),
         FieldSpec(FieldKey.UTR, "UTR number", "12-digit UTR", KeyboardType.Number),
     )
     PayApp.GPAY -> listOf(
@@ -146,7 +145,8 @@ fun FormScreen(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(t.card).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                specsFor(app).forEach { spec ->
+                // The receiver's bank only exists on bank-transfer receipts, so show it only when filled.
+                specsFor(app).filter { it.key != FieldKey.TO_BANK || form.toBank.isNotBlank() }.forEach { spec ->
                     val value = form.get(spec.key)
                     val invalid = showErrors && spec.required &&
                         (value.isBlank() || (spec.key == FieldKey.AMOUNT && normalizeAmount(value) == null))
