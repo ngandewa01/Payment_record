@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -323,9 +324,9 @@ fun PhonePeDarkDetail(
             androidx.compose.material3.IconButton(
                 onClick = onBack,
                 modifier = Modifier.semantics { contentDescription = "Back" },
-            ) { SvgIcon(Ic.ArrowBack, Pal.White, iconSize = 27.dp, stroke = 1.7f) }
+            ) { SvgIcon(Ic.ArrowBack, Pal.White, iconSize = 25.dp, stroke = 1.7f) }
             Column(Modifier.padding(start = 20.dp)) {
-                Text("Transaction Successful", color = Pal.White, fontSize = 16.5.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold)
+                Text("Transaction Successful", color = Pal.White, fontSize = 16.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold)
                 Text(Fmt.phonePeHeader(p.whenMillis), color = Pal.White, fontSize = 12.sp, lineHeight = 15.sp)
             }
         }
@@ -336,7 +337,7 @@ fun PhonePeDarkDetail(
         ) {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pal.DarkCard)
-                    .padding(start = 17.dp, end = 17.dp, top = 9.dp, bottom = 15.dp),
+                    .padding(start = 17.dp, end = 17.dp, top = 8.dp, bottom = 15.dp),
             ) {
                 Text(if (bankTransfer) "Transfer to" else "Paid to", color = Pal.DarkText, fontSize = 15.5.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(12.6.dp))
@@ -353,10 +354,10 @@ fun PhonePeDarkDetail(
                     boldAmount = true,
                     textTop = 2.dp,
                 )
-                Spacer(Modifier.height(11.dp))
+                Spacer(Modifier.height(10.dp))
                 DarkDivider()
                 if (bankTransfer) {
-                Spacer(Modifier.height(11.4.dp))
+                Spacer(Modifier.height(10.5.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Banking Name", color = Pal.DarkMuted, fontSize = 11.7.sp, modifier = Modifier.width(108.dp))
                     Text(":", color = Pal.DarkMuted, fontSize = 12.sp, modifier = Modifier.width(12.dp))
@@ -366,24 +367,24 @@ fun PhonePeDarkDetail(
                         fontSize = 11.8.sp,
                         modifier = Modifier.weight(1f, fill = false),
                     )
-                    Spacer(Modifier.width(2.dp))
-                    VerifiedShield(15.5.dp)
+                    Spacer(Modifier.width(1.7.dp))
+                    VerifiedShield(13.3.dp)
                 }
                 Spacer(Modifier.height(11.dp))
                 DarkDivider()
                 }
-                Spacer(Modifier.height(14.2.dp))
+                Spacer(Modifier.height(17.1.dp))
 
                 Row(
                     Modifier.fillMaxWidth().clickable { open = !open },
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(17.dp),
                 ) {
-                    SvgIcon(Ic.Doc, Pal.DarkText, iconSize = 23.dp)
+                    SvgIcon(Ic.Doc, Pal.DarkText, iconSize = 21.5.dp)
                     Text(if (bankTransfer) "Transfer Details" else "Payment Details", color = Pal.DarkText, fontSize = 13.8.sp, modifier = Modifier.weight(1f))
                     SvgIcon(if (open) listOf("M6 15l6-6 6 6") else Ic.Chevron, Pal.DarkText, iconSize = 20.dp)
                 }
-                Spacer(Modifier.height(10.1.dp))
+                Spacer(Modifier.height(10.9.dp))
                 AnimatedVisibility(open) {
                     Column {
                         if (p.txnId.isNotBlank()) {
@@ -391,7 +392,7 @@ fun PhonePeDarkDetail(
                             CopyRow(p.txnId, 14.4.sp, Pal.DarkText) { copy(p.txnId) }
                         }
                         if (p.account.isNotBlank() || p.utr.isNotBlank()) {
-                            Spacer(Modifier.height(9.5.dp))
+                            Spacer(Modifier.height(8.5.dp))
                             Text("Debited from", color = Pal.DarkMuted, fontSize = 11.7.sp)
                             Spacer(Modifier.height(0.5.dp))
                             BankLine(
@@ -405,12 +406,12 @@ fun PhonePeDarkDetail(
                                 amountSize = 15.8.sp,
                                 boldAmount = false,
                                 textTop = 4.3.dp,
-                                extraGap = 11.3.dp,
+                                extraGap = 10.2.dp,
                                 extra = if (p.utr.isNotBlank()) {
                                     { CopyRow("UTR: ${p.utr}", 15.2.sp, Pal.DarkMuted) { copy(p.utr) } }
                                 } else null,
                             )
-                            Spacer(Modifier.height(2.5.dp))
+                            Spacer(Modifier.height(1.7.dp))
                         }
                     }
                 }
@@ -587,7 +588,7 @@ private fun CopyRow(text: String, size: androidx.compose.ui.unit.TextUnit, color
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(text, color = color, fontSize = size, modifier = Modifier.weight(1f))
         Box(
-            Modifier.padding(end = 4.dp).size(20.dp).clickable(onClick = onCopy).semantics { contentDescription = "Copy" },
+            Modifier.padding(end = 4.dp).size(17.dp).wrapContentSize(unbounded = true).clickable(onClick = onCopy).semantics { contentDescription = "Copy" },
             contentAlignment = Alignment.Center,
         ) {
             SvgIcon(
