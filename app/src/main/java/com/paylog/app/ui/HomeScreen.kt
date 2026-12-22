@@ -183,7 +183,7 @@ private fun PaymentRow(p: Payment, onClick: () -> Unit, onEdit: () -> Unit, onDe
                 color = Pal.Ink,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             MutedText(Fmt.dateShort(p.whenMillis), size = 12)
@@ -192,6 +192,8 @@ private fun PaymentRow(p: Payment, onClick: () -> Unit, onEdit: () -> Unit, onDe
             Text(Fmt.amount(p.amount), color = Pal.Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Tag(p.payApp.label, t.tint, t.tintText)
         }
+        // A visible delete button; the app still asks before anything is removed.
+        ActionIcon(Ic.Trash, "Delete payment", Pal.Muted, onDelete)
         androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             androidx.compose.material3.DropdownMenuItem(text = { Text("Edit") }, onClick = { menu = false; onEdit() })
             androidx.compose.material3.DropdownMenuItem(text = { Text("Delete", color = Pal.Error) }, onClick = { menu = false; onDelete() })
