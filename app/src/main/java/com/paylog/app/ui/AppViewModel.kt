@@ -155,6 +155,12 @@ fun normalizeAmount(raw: String): String? =
 
 class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val dao = AppDatabase.get(application).dao()
+    private val prefs = application.getSharedPreferences("paylog", android.content.Context.MODE_PRIVATE)
+
+    /** Receipts show only a logo for your own bank, so the name is remembered per account last-4. */
+    private fun rememberBank(account: String, bank: String) {
+        if (account.isNotBlank() && bank.isNotBlank()) prefs.edit().putString("bank_$account", bank).apply()
+    }
 
     val payments: StateFlow<List<Payment>> =
         dao.observeAll().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -258,6 +264,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         viewModelScope.launch {
+            if (screen.app == PayApp.PHONEPE) rememberBank(named.account.trim(), named.fromBank.trim())
             val payment = named.toPayment(screen.app, amount, screen.editId ?: 0L)
             if (screen.editId != null) {
                 dao.update(payment)
@@ -316,7 +323,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         if (fromHome) resetForm(FormData())
-        val (filled, keys) = parsed.applyTo(form)
+        val (scanned, scannedKeys) = parsed.applyTo(form)
+        var filled = scanned
+        val keys = scannedKeys.toMutableSet()
+        if (target == PayApp.PHONEPE && filled.fromBank.isBlank() && filled.account.isNotBlank()) {
+            prefs.getString("bank_${filled.account}", null)?.let {
+                filled = filled.copy(fromBank = it)
+                keys += FieldKey.FROM_BANK
+            }
+        }
         form = filled
         autoFilled = keys
         scan = if (keys.isEmpty()) {

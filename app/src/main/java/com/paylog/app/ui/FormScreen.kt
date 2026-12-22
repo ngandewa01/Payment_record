@@ -81,6 +81,7 @@ private fun specsFor(app: PayApp): List<FieldSpec> = when (app) {
         FieldSpec(FieldKey.TO_BANK, "Receiver's bank", "Only for bank transfers", caps = KeyboardCapitalization.Words),
         FieldSpec(FieldKey.TXN_ID, "Transaction ID", "Starts with T"),
         FieldSpec(FieldKey.ACCOUNT, "Debited from (last 4 digits)", "XXXX", KeyboardType.Number),
+        FieldSpec(FieldKey.FROM_BANK, "Your bank (for its logo)", "For example HDFC Bank", caps = KeyboardCapitalization.Words),
         FieldSpec(FieldKey.UTR, "UTR number", "12-digit UTR", KeyboardType.Number),
     )
     PayApp.GPAY -> listOf(

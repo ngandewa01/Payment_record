@@ -328,6 +328,7 @@ fun PhonePeBankDetail(
                 BankLine(
                     circle = 40.dp,
                     tint = Pal.BankBlue,
+                    bankName = p.toBank,
                     title = p.upi,
                     titleSize = 17.sp,
                     subtitle = p.toBank,
@@ -373,6 +374,7 @@ fun PhonePeBankDetail(
                                 BankLine(
                                     circle = 32.dp,
                                     tint = Pal.BankRed,
+                                    bankName = p.fromBank,
                                     title = if (p.account.isNotBlank()) masked(p.account) else "",
                                     titleSize = 17.sp,
                                     subtitle = "",
@@ -460,11 +462,22 @@ private fun DarkDivider() {
     Box(Modifier.fillMaxWidth().height(1.dp).background(Pal.DarkLine))
 }
 
+/** The bank's own logo when this app ships one, otherwise null (a plain bank icon is drawn). */
+private fun bankLogo(name: String): Int? {
+    val n = name.lowercase()
+    return when {
+        "state bank" in n || "sbi" in n -> com.paylog.app.R.drawable.sbi_logo
+        "hdfc" in n -> com.paylog.app.R.drawable.hdfc_logo
+        else -> null
+    }
+}
+
 /** Circle, a text column that always starts at the same x, and an amount on the right. */
 @Composable
 private fun BankLine(
     circle: androidx.compose.ui.unit.Dp,
     tint: Color,
+    bankName: String,
     title: String,
     titleSize: androidx.compose.ui.unit.TextUnit,
     subtitle: String,
@@ -476,7 +489,17 @@ private fun BankLine(
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         Box(Modifier.width(BankTextStart)) {
             Box(Modifier.size(circle).clip(CircleShape).background(Pal.White), contentAlignment = Alignment.Center) {
-                SvgIcon(Ic.Bank, tint, iconSize = circle * 0.55f)
+                val logo = bankLogo(bankName)
+                if (logo != null) {
+                    androidx.compose.foundation.Image(
+                        painter = androidx.compose.ui.res.painterResource(logo),
+                        contentDescription = bankName,
+                        modifier = Modifier.fillMaxSize().padding(circle * 0.1f),
+                        contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                    )
+                } else {
+                    SvgIcon(Ic.Bank, tint, iconSize = circle * 0.55f)
+                }
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(if (extra != null) 5.dp else 1.dp)) {

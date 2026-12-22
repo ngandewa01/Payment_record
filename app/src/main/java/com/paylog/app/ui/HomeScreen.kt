@@ -29,6 +29,10 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -150,11 +154,10 @@ private fun AppCard(label: String, modifier: Modifier, onClick: () -> Unit, logo
     }
 }
 
-@Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun PaymentRow(p: Payment, onClick: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
-    var menu by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    var menu by remember { mutableStateOf(false) }
     val t = themeOf(p.payApp)
     val shape = RoundedCornerShape(14.dp)
     Row(
