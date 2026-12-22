@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,6 +48,8 @@ fun HomeScreen(
     onGpay: () -> Unit,
     onPickImage: (Uri) -> Unit,
     onOpen: (Long) -> Unit,
+    onEdit: (Payment) -> Unit,
+    onDelete: (Long) -> Unit,
 ) {
     StatusBarIcons(darkIcons = true)
 
@@ -123,7 +126,7 @@ fun HomeScreen(
                 }
             }
         } else {
-            items(payments, key = { it.id }) { p -> PaymentRow(p) { onOpen(p.id) } }
+            items(payments, key = { it.id }) { p -> PaymentRow(p, { onOpen(p.id) }, { onEdit(p) }, { onDelete(p.id) }) }
         }
         item { Spacer(Modifier.navigationBarsPadding()) }
     }
@@ -148,7 +151,10 @@ private fun AppCard(label: String, modifier: Modifier, onClick: () -> Unit, logo
 }
 
 @Composable
-private fun PaymentRow(p: Payment, onClick: () -> Unit) {
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun PaymentRow(p: Payment, onClick: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
+    var menu by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     val t = themeOf(p.payApp)
     val shape = RoundedCornerShape(14.dp)
     Row(
@@ -157,7 +163,7 @@ private fun PaymentRow(p: Payment, onClick: () -> Unit) {
             .clip(shape)
             .background(Pal.White)
             .border(1.dp, Pal.Line, shape)
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = { menu = true })
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -182,6 +188,10 @@ private fun PaymentRow(p: Payment, onClick: () -> Unit) {
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(Fmt.amount(p.amount), color = Pal.Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Tag(p.payApp.label, t.tint, t.tintText)
+        }
+        androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            androidx.compose.material3.DropdownMenuItem(text = { Text("Edit") }, onClick = { menu = false; onEdit() })
+            androidx.compose.material3.DropdownMenuItem(text = { Text("Delete", color = Pal.Error) }, onClick = { menu = false; onDelete() })
         }
     }
 }

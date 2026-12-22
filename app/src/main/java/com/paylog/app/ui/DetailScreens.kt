@@ -264,11 +264,18 @@ fun isBankTransfer(p: Payment): Boolean =
 private val BankTextStart = 56.dp
 
 @Composable
-fun PhonePeBankDetail(p: Payment, onBack: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
+fun PhonePeBankDetail(
+    p: Payment,
+    history: List<Payment>,
+    onBack: () -> Unit,
+    onSendAgain: () -> Unit,
+    onOpen: (Long) -> Unit,
+) {
     StatusBarIcons(darkIcons = false)
     val context = androidx.compose.ui.platform.LocalContext.current
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     var open by rememberSaveable { mutableStateOf(true) }
+    var showHistory by rememberSaveable { mutableStateOf(false) }
     val copy: (String) -> Unit = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(it)) }
     val share = {
         val text = buildString {
@@ -283,17 +290,29 @@ fun PhonePeBankDetail(p: Payment, onBack: () -> Unit, onEdit: () -> Unit, onDele
         }
         context.startActivity(android.content.Intent.createChooser(send, "Share receipt"))
     }
+    val support = {
+        try {
+            context.startActivity(
+                android.content.Intent(
+                    android.content.Intent.ACTION_VIEW,
+                    android.net.Uri.parse("https://support.phonepe.com"),
+                ),
+            )
+        } catch (e: Exception) {
+            // No browser to open the page; nothing else to do.
+        }
+    }
 
     Column(Modifier.fillMaxSize().background(Pal.DarkBg)) {
         Row(
             Modifier.fillMaxWidth().background(Pal.SuccessGreen).statusBarsPadding()
-                .padding(start = 4.dp, end = 16.dp, top = 6.dp, bottom = 12.dp),
+                .padding(start = 4.dp, end = 16.dp, top = 6.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BackButton(Pal.White, onBack)
-            Column(Modifier.padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Text("Transaction Successful", color = Pal.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                Text(Fmt.phonePeHeader(p.whenMillis), color = Pal.White, fontSize = 12.sp)
+            Column(Modifier.padding(start = 14.dp)) {
+                Text("Transaction Successful", color = Pal.White, fontSize = 17.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
+                Text(Fmt.phonePeHeader(p.whenMillis), color = Pal.White, fontSize = 12.sp, lineHeight = 15.sp)
             }
         }
 
@@ -303,7 +322,7 @@ fun PhonePeBankDetail(p: Payment, onBack: () -> Unit, onEdit: () -> Unit, onDele
         ) {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pal.DarkCard).padding(17.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text("Transfer to", color = Pal.DarkText, fontSize = 15.5.sp, fontWeight = FontWeight.Bold)
                 BankLine(
@@ -341,9 +360,9 @@ fun PhonePeBankDetail(p: Payment, onBack: () -> Unit, onEdit: () -> Unit, onDele
                     SvgIcon(if (open) listOf("M6 15l6-6 6 6") else Ic.Chevron, Pal.DarkText, iconSize = 20.dp)
                 }
                 AnimatedVisibility(open) {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (p.txnId.isNotBlank()) {
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                                 Text("PhonePe Transaction ID", color = Pal.DarkMuted, fontSize = 12.sp)
                                 CopyRow(p.txnId, 14.5.sp, Pal.DarkText) { copy(p.txnId) }
                             }
@@ -369,12 +388,35 @@ fun PhonePeBankDetail(p: Payment, onBack: () -> Unit, onEdit: () -> Unit, onDele
                     }
                 }
                 DarkDivider()
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    RoundAction(Ic.Edit, "Edit", onEdit)
-                    RoundAction(Ic.Trash, "Delete", onDelete)
-                    RoundAction(listOf("M12 3v12", "M7 8l5-5 5 5", "M5 14v5h14v-5"), "Share", share)
+                Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    RoundAction(listOf("M7 17L17 7", "M8 7h9v9"), "Send Again", onSendAgain)
+                    RoundAction(listOf("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M12 7v5l3 2"), "View History") { showHistory = true }
+                    RoundAction(
+                        listOf(
+                            "M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+                            "M18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M8.6 13.5l6.8 4M15.4 6.5l-6.8 4",
+                        ),
+                        "Share Receipt",
+                        share,
+                    )
                 }
             }
+
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Pal.DarkCard)
+                    .clickable(onClick = support).padding(horizontal = 17.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                SvgIcon(
+                    listOf("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5", "M12 17h.01"),
+                    Pal.DarkText,
+                    iconSize = 22.dp,
+                )
+                Text("Contact PhonePe Support", color = Pal.DarkText, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                SvgIcon(listOf("M9 6l6 6-6 6"), Pal.DarkText, iconSize = 20.dp)
+            }
+
             Text(
                 "Powered by UPI",
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
@@ -384,6 +426,32 @@ fun PhonePeBankDetail(p: Payment, onBack: () -> Unit, onEdit: () -> Unit, onDele
             )
             Spacer(Modifier.navigationBarsPadding())
         }
+    }
+
+    if (showHistory) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showHistory = false },
+            title = { Text("Payments to ${p.name}") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    history.forEach { h ->
+                        Row(
+                            Modifier.fillMaxWidth().clickable {
+                                showHistory = false
+                                if (h.id != p.id) onOpen(h.id)
+                            }.padding(vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(Fmt.dateShort(h.whenMillis), fontSize = 14.sp)
+                            Text(Fmt.amount(h.amount), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { showHistory = false }) { Text("Close") }
+            },
+        )
     }
 }
 
@@ -411,7 +479,7 @@ private fun BankLine(
                 SvgIcon(Ic.Bank, tint, iconSize = circle * 0.55f)
             }
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(if (extra != null) 5.dp else 1.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(title, color = Pal.DarkText, fontSize = titleSize, modifier = Modifier.weight(1f))
                 Text(
@@ -433,7 +501,7 @@ private fun CopyRow(text: String, size: androidx.compose.ui.unit.TextUnit, color
         Text(text, color = color, fontSize = size, modifier = Modifier.weight(1f))
         androidx.compose.material3.IconButton(
             onClick = onCopy,
-            modifier = Modifier.size(32.dp).semantics { contentDescription = "Copy" },
+            modifier = Modifier.size(26.dp).semantics { contentDescription = "Copy" },
         ) {
             SvgIcon(
                 listOf(
@@ -450,13 +518,13 @@ private fun CopyRow(text: String, size: androidx.compose.ui.unit.TextUnit, color
 @Composable
 private fun RoundAction(paths: List<String>, label: String, onClick: () -> Unit) {
     Column(
-        Modifier.clickable(onClick = onClick).padding(horizontal = 8.dp),
+        Modifier.clickable(onClick = onClick).padding(horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Box(Modifier.size(48.dp).clip(CircleShape).background(Pal.PurpleDot), contentAlignment = Alignment.Center) {
             SvgIcon(paths, Pal.PurpleIcon, iconSize = 22.dp)
         }
-        Text(label, color = Pal.DarkText, fontSize = 12.sp)
+        Text(label, color = Pal.DarkText, fontSize = 12.sp, maxLines = 1)
     }
 }

@@ -225,6 +225,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         stack = stack + Screen.Form(p.payApp, p.id)
     }
 
+    /** Opens a fresh form for the same receiver; amount and date start empty and current. */
+    fun sendAgain(p: Payment) {
+        resetForm(
+            FormData(
+                name = p.name, upi = p.upi, toUpi = p.toUpi, bankName = p.bankName, toBank = p.toBank,
+                account = p.account, fromBank = p.fromBank, fromName = p.fromName, fromUpi = p.fromUpi,
+                whenMillis = System.currentTimeMillis(),
+            ),
+        )
+        stack = stack + Screen.Form(p.payApp)
+    }
+
     fun setField(key: FieldKey, value: String) {
         form = form.with(key, value)
         autoFilled = autoFilled - key
