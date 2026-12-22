@@ -28,7 +28,7 @@ sealed interface Screen {
 }
 
 enum class FieldKey {
-    NAME, UPI, TO_UPI, AMOUNT, BANK_NAME, TXN_ID, ACCOUNT, UTR,
+    NAME, UPI, TO_UPI, AMOUNT, BANK_NAME, TO_BANK, TXN_ID, ACCOUNT, UTR,
     FROM_BANK, FROM_NAME, FROM_UPI, GOOGLE_TXN, WHEN,
 }
 
@@ -38,6 +38,7 @@ data class FormData(
     val toUpi: String = "",
     val amount: String = "",
     val bankName: String = "",
+    val toBank: String = "",
     val txnId: String = "",
     val account: String = "",
     val utr: String = "",
@@ -53,6 +54,7 @@ data class FormData(
         FieldKey.TO_UPI -> toUpi
         FieldKey.AMOUNT -> amount
         FieldKey.BANK_NAME -> bankName
+        FieldKey.TO_BANK -> toBank
         FieldKey.TXN_ID -> txnId
         FieldKey.ACCOUNT -> account
         FieldKey.UTR -> utr
@@ -69,6 +71,7 @@ data class FormData(
         FieldKey.TO_UPI -> copy(toUpi = value)
         FieldKey.AMOUNT -> copy(amount = value)
         FieldKey.BANK_NAME -> copy(bankName = value)
+        FieldKey.TO_BANK -> copy(toBank = value)
         FieldKey.TXN_ID -> copy(txnId = value)
         FieldKey.ACCOUNT -> copy(account = value)
         FieldKey.UTR -> copy(utr = value)
@@ -88,7 +91,7 @@ sealed interface ScanState {
 }
 
 private fun Payment.toForm() = FormData(
-    name = name, upi = upi, toUpi = toUpi, amount = amount, bankName = bankName, txnId = txnId,
+    name = name, upi = upi, toUpi = toUpi, amount = amount, bankName = bankName, toBank = toBank, txnId = txnId,
     account = account, utr = utr, fromBank = fromBank, fromName = fromName, fromUpi = fromUpi,
     googleTxnId = googleTxnId, whenMillis = whenMillis,
 )
@@ -101,6 +104,7 @@ private fun FormData.toPayment(app: PayApp, cleanAmount: String, id: Long) = Pay
     amount = cleanAmount,
     bankName = bankName.trim(),
     toUpi = toUpi.trim(),
+    toBank = toBank.trim(),
     txnId = txnId.trim(),
     account = account.trim(),
     utr = utr.trim(),
@@ -126,6 +130,7 @@ private fun ParsedReceipt.applyTo(base: FormData): Pair<FormData, Set<FieldKey>>
     put(FieldKey.TO_UPI, toUpi)
     put(FieldKey.AMOUNT, amount)
     put(FieldKey.BANK_NAME, bankName)
+    put(FieldKey.TO_BANK, toBank)
     put(FieldKey.TXN_ID, txnId)
     put(FieldKey.ACCOUNT, account)
     put(FieldKey.UTR, utr)

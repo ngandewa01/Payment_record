@@ -12,6 +12,7 @@ data class ParsedReceipt(
     val toUpi: String? = null,
     val amount: String? = null,
     val bankName: String? = null,
+    val toBank: String? = null,
     val txnId: String? = null,
     val account: String? = null,
     val utr: String? = null,
@@ -39,6 +40,7 @@ object ReceiptParser {
     private val MASKED_ONLY = Regex("""^[\s•·*Xx0-9+\-]+$""")
     private val PHONE = Regex("""^\+?\d{0,3}[\s•·*Xx\d\-]{6,}$""")
     private val MASKED_ACCOUNT = Regex("""[Xx*•·]{2,}\s*(\d{3,6})""")
+    private val MASKED_TOKEN = Regex("""[Xx*•·]{2,}\s*\d{3,6}""")
     private val BANK_ROW = Regex("""^([A-Za-z][A-Za-z&. ]*?)\s+(\d{3,6})$""")
 
     private val MONTHS = listOf("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
@@ -101,13 +103,28 @@ object ReceiptParser {
             }
         }
 
+        // Bank-transfer layout: "Transfer to", a masked account, then the receiver's bank.
+        var maskedTarget: String? = null
+        var toBank: String? = null
+        val transferIdx = lines.indexOfFirst { Regex("""^transfer\s*to\b""", IC).containsMatchIn(it) }
+        if (transferIdx >= 0) {
+            val window = lines.subList(transferIdx + 1, minOf(transferIdx + 5, lines.size))
+            val accIdx = window.indexOfFirst { MASKED_TOKEN.containsMatchIn(it) }
+            if (accIdx >= 0) {
+                maskedTarget = MASKED_TOKEN.find(window[accIdx])!!.value.replace(" ", "")
+                toBank = window.drop(accIdx + 1).take(2).map { it.replace(TRAILING_AMOUNT, "").trim() }
+                    .firstOrNull { it.length > 2 && it.all { c -> c.isLetter() || c == ' ' || c == '.' || c == '&' } &&
+                        !it.contains("banking name", ignoreCase = true) }
+            }
+        }
+
         val sentIdx = lines.indexOfFirst { it.contains("sent to", ignoreCase = true) }
         val upiFromSentTo = if (sentIdx >= 0) {
             UPI_ID.find(lines.drop(sentIdx).take(4).joinToString(" "))?.value
         } else {
             null
         }
-        val upi = upiFromSentTo ?: UPI_ID.find(text)?.value ?: phoneBelow(lines, paidIdx)
+        val upi = upiFromSentTo ?: UPI_ID.find(text)?.value ?: maskedTarget ?: phoneBelow(lines, paidIdx)
 
         val debitedIdx = lines.indexOfFirst { it.contains("debited from", ignoreCase = true) }
         val account = if (debitedIdx >= 0) {
@@ -132,10 +149,12 @@ object ReceiptParser {
 
         return ParsedReceipt(
             app = PayApp.PHONEPE,
-            name = name,
+            // The bank-transfer receipt has no "Paid to" line; the banking name is the person.
+            name = name ?: if (transferIdx >= 0) bankName else null,
             upi = upi,
             amount = amountOf(text),
             bankName = bankName,
+            toBank = toBank,
             txnId = txnId,
             account = account,
             utr = utr,

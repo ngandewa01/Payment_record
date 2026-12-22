@@ -25,6 +25,8 @@ data class Payment(
     val txnId: String = "",
     val account: String = "",
     val utr: String = "",
+    /** PhonePe bank-transfer receipts: the receiver's bank, for example "State Bank of India". */
+    val toBank: String = "",
     val fromBank: String = "",
     val fromName: String = "",
     val fromUpi: String = "",

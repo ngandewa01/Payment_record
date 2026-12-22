@@ -75,11 +75,13 @@ private data class FieldSpec(
 private fun specsFor(app: PayApp): List<FieldSpec> = when (app) {
     PayApp.PHONEPE -> listOf(
         FieldSpec(FieldKey.NAME, "Paid to (name) *", "Who did you pay?", caps = KeyboardCapitalization.Words, required = true),
-        FieldSpec(FieldKey.UPI, "Mobile number or UPI ID *", "Mobile number or name@bank", KeyboardType.Email, required = true),
+        FieldSpec(FieldKey.UPI, "Mobile, UPI ID or account *", "Mobile, name@bank or XXXXXX1234", KeyboardType.Email, required = true),
         FieldSpec(FieldKey.AMOUNT, "Amount (₹) *", "0", KeyboardType.Decimal, required = true),
         FieldSpec(FieldKey.BANK_NAME, "Banking name", "Name shown by the bank", caps = KeyboardCapitalization.Words),
+        FieldSpec(FieldKey.TO_BANK, "Receiver's bank", "Only for bank transfers", caps = KeyboardCapitalization.Words),
         FieldSpec(FieldKey.TXN_ID, "Transaction ID", "Starts with T"),
         FieldSpec(FieldKey.ACCOUNT, "Debited from (last 4 digits)", "XXXX", KeyboardType.Number),
+        FieldSpec(FieldKey.FROM_BANK, "Your bank (debited from)", "Logo only on the receipt, type it", caps = KeyboardCapitalization.Words),
         FieldSpec(FieldKey.UTR, "UTR number", "12-digit UTR", KeyboardType.Number),
     )
     PayApp.GPAY -> listOf(

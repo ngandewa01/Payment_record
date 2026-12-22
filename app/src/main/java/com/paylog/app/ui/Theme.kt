@@ -41,6 +41,17 @@ object Pal {
     val GTextSoft = Color(0xFF3C4043)
     val GMuted = Color(0xFF5F6368)
 
+    // PhonePe bank-transfer receipt (dark, as the real app shows it)
+    val DarkBg = Color(0xFF111113)
+    val DarkCard = Color(0xFF1B1B1D)
+    val DarkLine = Color(0xFF3A3A3D)
+    val DarkText = Color(0xFFF2F2F4)
+    val DarkMuted = Color(0xFFB4B4BA)
+    val PurpleDot = Color(0xFF3B1B63)
+    val PurpleIcon = Color(0xFF9B6BE8)
+    val BankBlue = Color(0xFF1D5BD6)
+    val BankRed = Color(0xFFD7263D)
+
     // Success screens
     val SuccessGreen = Color(0xFF0B7A2D)
     val TickGreen = Color(0xFF2E9E4F)

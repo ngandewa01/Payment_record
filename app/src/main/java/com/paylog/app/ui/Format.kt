@@ -40,7 +40,7 @@ object Fmt {
     /** "12:29 pm on 10 Nov 2026" (PhonePe receipt header). */
     fun phonePeHeader(millis: Long): String {
         val z = at(millis)
-        return "${time12(z, false)} on ${z.dayOfMonth} ${shortMonths[z.monthValue - 1]} ${z.year}"
+        return "${time12(z, false)} on ${"%02d".format(z.dayOfMonth)} ${shortMonths[z.monthValue - 1]} ${z.year}"
     }
 
     /** "10 November 2026 at 12:33 PM" (PhonePe success screen). */

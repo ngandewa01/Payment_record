@@ -176,4 +176,53 @@ class ReceiptParserTest {
         assertEquals("75", r.amount)
         assertEquals("700000009999", r.utr)
     }
+
+    private val bankTransferRows = listOf(
+        "Transaction Successful",
+        "09:15 am on 05 Jan 2026",
+        "Transfer to",
+        "XXXXXX1234 ₹7,500",
+        "State Bank of India",
+        "Banking Name : Ravi Kumar Sharma",
+        "Transfer Details",
+        "PhonePe Transaction ID",
+        "T2601050915000012345678",
+        "Debited from",
+        "XXXXXX4321 ₹7,500",
+        "UTR: 001234567890",
+        "Send Again View History Share Receipt",
+        "Contact PhonePe Support",
+        "Powered by UPI",
+    )
+
+    @Test
+    fun phonePe_bank_transfer_layout() {
+        val r = ReceiptParser.parse(bankTransferRows, null, zone)
+        assertEquals(PayApp.PHONEPE, r.app)
+        assertEquals("Ravi Kumar Sharma", r.name)
+        assertEquals("Ravi Kumar Sharma", r.bankName)
+        assertEquals("XXXXXX1234", r.upi)
+        assertEquals("State Bank of India", r.toBank)
+        assertEquals("7500", r.amount)
+        assertEquals("T2601050915000012345678", r.txnId)
+        assertEquals("4321", r.account)
+        assertEquals("001234567890", r.utr)
+        assertEquals(millis(2026, 1, 5, 9, 15), r.whenMillis)
+    }
+
+    @Test
+    fun phonePe_bank_transfer_with_values_on_separate_rows() {
+        val rows = bankTransferRows.flatMap { row ->
+            when (row) {
+                "XXXXXX1234 ₹7,500" -> listOf("XXXXXX1234", "₹7,500")
+                "Banking Name : Ravi Kumar Sharma" -> listOf("Banking Name", ":", "Ravi Kumar Sharma")
+                else -> listOf(row)
+            }
+        }
+        val r = ReceiptParser.parse(rows, null, zone)
+        assertEquals("Ravi Kumar Sharma", r.name)
+        assertEquals("XXXXXX1234", r.upi)
+        assertEquals("State Bank of India", r.toBank)
+        assertEquals("7500", r.amount)
+    }
 }
