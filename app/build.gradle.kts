@@ -13,8 +13,20 @@ android {
         applicationId = "com.paylog.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        // Each CI run gets a higher number, so a newer build always installs over an older one.
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "1.0"
+    }
+
+    // One fixed signing key kept in the (private) repo. Without it every CI run signs with a fresh
+    // random debug key, and Android refuses to install a build over one signed differently.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("paylog-debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
